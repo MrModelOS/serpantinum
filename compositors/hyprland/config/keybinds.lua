@@ -67,10 +67,47 @@ hl.bind(mainMod .. " + CTRL + Right", hl.dsp.window.move({ direction = "r" }), {
 hl.bind(mainMod .. " + CTRL + Up", hl.dsp.window.move({ direction = "u" }), { description = "Move window up" })
 hl.bind(mainMod .. " + CTRL + Down", hl.dsp.window.move({ direction = "d" }), { description = "Move window down" })
 
-hl.bind(mainMod .. " + Left", hl.dsp.focus({ direction = "left" }), { description = "Focus left" })
-hl.bind(mainMod .. " + Right", hl.dsp.focus({ direction = "right" }), { description = "Focus right" })
-hl.bind(mainMod .. " + Up", hl.dsp.focus({ direction = "up" }), { description = "Focus up" })
-hl.bind(mainMod .. " + Down", hl.dsp.focus({ direction = "down" }), { description = "Focus down" })
+-- GNOME-style window management. The arrow keys pull a floating window back
+-- into the tiling layout, move it around in the layout, and maximize/restore
+-- it without touching the mouse.
+local function tiled_active_window()
+  local w = hl.get_active_window()
+  if not w or (w.fullscreen or 0) == 2 then return nil end
+  if (w.fullscreen or 0) == 1 then
+    hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = w }))
+  end
+  if w.floating then
+    hl.dispatch(hl.dsp.window.float({ action = "off", window = w }))
+  end
+  return w
+end
+
+local function move_active_window(direction)
+  if not tiled_active_window() then return end
+  hl.dispatch(hl.dsp.window.move({ direction = direction }))
+end
+
+hl.bind(mainMod .. " + Left", function() move_active_window("l") end, { description = "Tile / move window left" })
+hl.bind(mainMod .. " + Right", function() move_active_window("r") end, { description = "Tile / move window right" })
+hl.bind(mainMod .. " + Up", function()
+  local w = tiled_active_window()
+  if not w then return end
+  hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "set", window = w }))
+end, { description = "Tile / maximize window" })
+hl.bind(mainMod .. " + Down", function()
+  local w = hl.get_active_window()
+  if not w then return end
+  if w.floating then
+    hl.dispatch(hl.dsp.window.float({ action = "off", window = w }))
+  else
+    hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = w }))
+  end
+end, { description = "Restore / tile window" })
+
+hl.bind(mainMod .. " + ALT + Left", hl.dsp.focus({ direction = "left" }), { description = "Focus left" })
+hl.bind(mainMod .. " + ALT + Right", hl.dsp.focus({ direction = "right" }), { description = "Focus right" })
+hl.bind(mainMod .. " + ALT + Up", hl.dsp.focus({ direction = "up" }), { description = "Focus up" })
+hl.bind(mainMod .. " + ALT + Down", hl.dsp.focus({ direction = "down" }), { description = "Focus down" })
 
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close window" })
 hl.bind(mainMod .. " + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), { description = "Toggle fullscreen" })

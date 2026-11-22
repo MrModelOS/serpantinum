@@ -24,8 +24,8 @@ Configuration is stored in `~/.config/hypr`. The main file is `hyprland.lua`, wh
 layoutMode = "mixed"
 ```
 
-- `tiling` - every window tiles; floating is disabled.
-- `mixed` - windows tile like in tiling mode, but any window can be dragged out into floating and snaps to screen edges and to each other, similar to GNOME's Tiling Assistant. Keyboard shortcuts keep working (default).
+- `tiling` - application windows tile. Dialogs and small utility windows open floating.
+- `mixed` - application windows tile by default, and dialogs and small utility windows open floating. Drag a tiled window with **Super + left mouse button** to float it. Floating windows snap to screen edges and nearby windows, similar to GNOME's Tiling Assistant. This is the default mode.
 - `floating` - every window floats freely and opens centered.
 
 Change it from **Settings → General** or from the command line:
@@ -55,6 +55,15 @@ end)
 `serpantinumd start` also starts the [audio engine](/audio).
 
 ## Keybindings
+
+| Shortcut | Window action |
+| --- | --- |
+| **Super + Left / Right** | Return a floating window to the tiling layout and move or swap it in that direction. |
+| **Super + Up** | Tile the focused window if needed and maximize it. |
+| **Super + Down** | Restore a maximized window or return a floating window to the tiling layout. |
+| **Super + Alt + arrow** | Focus the neighboring window. |
+| **Super + Ctrl + arrow** | Move the focused window in the layout. |
+| **Super + Shift + arrow** | Resize the focused window. |
 
 Shell overlays and controls are bound in `config/keybinds.lua` using `serpantinum msg toggle <module>`:
 
