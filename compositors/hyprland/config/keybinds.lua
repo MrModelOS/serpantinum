@@ -2,7 +2,16 @@ local mainMod = _G.mainMod or "SUPER"
 local terminal = _G.terminal or "kitty"
 
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Move window" })
+-- In mixed mode a tiled window is pulled out into floating as soon as it is
+-- dragged, so it can be placed anywhere and snap to edges like in GNOME's
+-- Tiling Assistant. Tiling and floating keep Hyprland's normal drag.
+hl.bind(mainMod .. " + mouse:272", function()
+  local w = hl.get_active_window()
+  if w and (_G.layoutMode or "mixed") == "mixed" and not w.floating and (w.fullscreen or 0) == 0 then
+    hl.dispatch(hl.dsp.window.float({ action = "on", window = w }))
+  end
+  hl.dispatch(hl.dsp.window.drag())
+end, { mouse = true, description = "Move window" })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window" })
 
 -- In mixed and floating layouts, dropping a window on the left or right screen
@@ -13,7 +22,7 @@ local function move_window_to_adjacent_workspace()
   if mode == "tiling" then return end
 
   local w = hl.get_active_window()
-  if not w or not w.floating or (w.fullscreen or 0) ~= 0 then return end
+  if not w or (w.fullscreen or 0) ~= 0 then return end
   if w.workspace and w.workspace.special then return end
 
   local pos = hl.get_cursor_pos()

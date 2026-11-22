@@ -219,7 +219,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `windowLayout.mode` | `string` | `"mixed"` | How windows are placed: `"tiling"` tiles every window, `"mixed"` floats windows with edge and window snapping (like GNOME's Tiling Assistant), `"floating"` floats windows freely. On Hyprland the mode is applied live and mirrored into `~/.config/hypr/config/variables.lua`. |
+| `windowLayout.mode` | `string` | `"mixed"` | How windows are placed: `"tiling"` tiles every window strictly, `"mixed"` tiles like tiling but lets you drag any window out into floating with edge and window snapping (like GNOME's Tiling Assistant), `"floating"` floats windows freely. On Hyprland the mode is applied live and mirrored into `~/.config/hypr/config/variables.lua`. |
 
 ### Keybinds
 

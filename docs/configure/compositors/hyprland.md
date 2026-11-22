@@ -25,7 +25,7 @@ layoutMode = "mixed"
 ```
 
 - `tiling` - every window tiles; floating is disabled.
-- `mixed` - windows float, can be dragged freely and snap to screen edges and to each other, similar to GNOME's Tiling Assistant. Keyboard shortcuts keep working (default).
+- `mixed` - windows tile like in tiling mode, but any window can be dragged out into floating and snaps to screen edges and to each other, similar to GNOME's Tiling Assistant. Keyboard shortcuts keep working (default).
 - `floating` - every window floats freely and opens centered.
 
 Change it from **Settings → General** or from the command line:

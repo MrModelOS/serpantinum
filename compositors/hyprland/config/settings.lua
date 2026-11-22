@@ -55,25 +55,45 @@ hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 5, bezier =
 
 local layoutMode = _G.layoutMode or "mixed"
 
+local floatingClasses = {
+  "pavucontrol",
+  "org.pulseaudio.pavucontrol",
+  "blueman-manager",
+  "nm-connection-editor",
+  "nwg-look",
+  "lxappearance",
+  "qt6ct",
+  "kvantummanager",
+}
+
 local function set_snap(enabled)
   pcall(function()
     hl.config({ ["general.snap.enabled"] = enabled })
   end)
 end
 
-local function floats_everything(mode)
-  return mode == "mixed" or mode == "floating"
+local function isUtilityWindow(w)
+  local class = w.class or ""
+  for _, cls in ipairs(floatingClasses) do
+    if class == cls then return true end
+  end
+  local title = w.title or ""
+  return title:match("^Open ") ~= nil
+    or title:match("^Save ") ~= nil
+    or title:match("^Choose ") ~= nil
+    or title:match("^Select ") ~= nil
+    or title:match("^Pick ") ~= nil
 end
 
 local function float_window(w, center)
-  hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
+  hl.dispatch(hl.dsp.window.float({ action = "on", window = w }))
   if center ~= false then
     hl.dispatch(hl.dsp.window.center({ window = w }))
   end
 end
 
 local function tile_window(w)
-  hl.dispatch(hl.dsp.window.float({ action = "unset", window = w }))
+  hl.dispatch(hl.dsp.window.float({ action = "off", window = w }))
 end
 
 function apply_layout_mode(mode)
@@ -82,11 +102,10 @@ function apply_layout_mode(mode)
   end
   _G.layoutMode = mode
   set_snap(mode == "mixed")
-  local float_all = floats_everything(mode)
   for _, w in ipairs(hl.get_windows()) do
     if (w.fullscreen or 0) == 0 then
-      if float_all then
-        float_window(w, false)
+      if mode == "floating" or isUtilityWindow(w) then
+        float_window(w)
       else
         tile_window(w)
       end
@@ -94,21 +113,30 @@ function apply_layout_mode(mode)
   end
 end
 
--- Mixed behaves like GNOME's Tiling Assistant: windows float, can be dragged
--- freely and snap to screen edges and to each other. Floating skips snapping.
+-- Mixed keeps tiling as the default layout, but lets any window be pulled out
+-- into floating with the mouse. Snapping is enabled so floating windows align
+-- to edges and to each other, like GNOME's Tiling Assistant. Floating mode is
+-- free placement without snapping; tiling is strict.
 set_snap(layoutMode == "mixed")
 
-if floats_everything(layoutMode) then
+if layoutMode == "floating" then
   hl.window_rule({ float = true, center = true, match = { class = ".*" } })
-elseif layoutMode == "tiling" then
-  hl.window_rule({ tile = true, match = { class = ".*" } })
+else
+  -- Tiling and mixed both tile by default. Dialogs and small utility windows
+  -- stay floating, otherwise they cannot be used.
+  for _, cls in ipairs(floatingClasses) do
+    hl.window_rule({ float = true, center = true, match = { class = "^" .. cls .. "$" } })
+  end
+  hl.window_rule({
+    float = true,
+    center = true,
+    match = { title = "^(Open|Save|Choose|Select|Pick)[[:space:]].*" },
+  })
 end
 
 hl.on("window.open", function(w)
   local mode = _G.layoutMode or "mixed"
-  if floats_everything(mode) then
+  if mode == "floating" or isUtilityWindow(w) then
     float_window(w)
-  elseif mode == "tiling" then
-    tile_window(w)
   end
 end)

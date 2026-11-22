@@ -52,9 +52,9 @@ SettingsBlob {
     }
 
     function modeDescription(mode) {
-        if (mode === "tiling") return I18n.t("guide.general.layout.tiling_desc", "Every window tiles automatically; floating is disabled.");
+        if (mode === "tiling") return I18n.t("guide.general.layout.tiling_desc", "Every window tiles automatically and stays in the layout.");
         if (mode === "floating") return I18n.t("guide.general.layout.floating_desc", "Every window floats freely and opens centered.");
-        return I18n.t("guide.general.layout.mixed_desc", "Windows float and snap to screen edges and each other, while shortcuts keep working.");
+        return I18n.t("guide.general.layout.mixed_desc", "Windows tile like in Tiling mode, but you can drag them out into floating and snap them to edges.");
     }
 
     onVisibleChanged: {

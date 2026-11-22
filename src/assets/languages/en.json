@@ -225,8 +225,8 @@
         "tiling": "Tiling",
         "mixed": "Mixed",
         "floating": "Floating",
-        "tiling_desc": "Every window tiles automatically; floating is disabled.",
-        "mixed_desc": "Windows float and snap to screen edges and each other, while shortcuts keep working.",
+        "tiling_desc": "Every window tiles automatically and stays in the layout.",
+        "mixed_desc": "Windows tile like in Tiling mode, but you can drag them out into floating and snap them to edges.",
         "floating_desc": "Every window floats freely and opens centered.",
         "workspace_drag": {
           "title": "Move windows between workspaces",
